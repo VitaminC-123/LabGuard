@@ -1,0 +1,11 @@
+@startuml
+rectangle "身份上下文\nIdentity" as I
+rectangle "设备上下文\nDevice" as D
+rectangle "监控告警上下文\nMonitoring" as M
+rectangle "智能分析上下文\nAnalysis" as AI
+I --> D : U → D
+I --> M : U → D
+I --> AI : U → D
+D --> M : U → D
+M --> AI : U → D (ACL)
+@enduml
