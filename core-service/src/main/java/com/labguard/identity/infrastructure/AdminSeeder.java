@@ -6,24 +6,29 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-/** Tao tai khoan admin o lan chay dau tien. */
+/** Tao tai khoan mau (chi dung khi phat trien). */
 @Component
 public class AdminSeeder implements CommandLineRunner {
     private final UserRepository users;
     private final PasswordEncoder encoder;
-    private final String password;
+    private final String adminPassword;
 
     public AdminSeeder(UserRepository users, PasswordEncoder encoder,
-                       @Value("${app.admin-password}") String password) {
+                       @Value("${app.admin-password}") String adminPassword) {
         this.users = users;
         this.encoder = encoder;
-        this.password = password;
+        this.adminPassword = adminPassword;
     }
 
     @Override
     public void run(String... args) {
-        if (users.findByUsername("admin") == null) {
-            users.save("admin", encoder.encode(password), "ADMIN");
+        create("admin", adminPassword, "ADMIN");
+        create("viewer", "viewer123", "VIEWER");
+    }
+
+    private void create(String name, String password, String role) {
+        if (users.findByUsername(name) == null) {
+            users.save(name, encoder.encode(password), role);
         }
     }
 }
