@@ -19,3 +19,19 @@ CREATE TABLE IF NOT EXISTS devices (
   last_seen_at DATETIME NULL,
   FOREIGN KEY (room_id) REFERENCES rooms(id)
 );
+CREATE TABLE IF NOT EXISTS readings (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  device_id BIGINT NOT NULL,
+  metric VARCHAR(20) NOT NULL,
+  value DOUBLE NOT NULL,
+  recorded_at DATETIME NOT NULL,
+  INDEX idx_readings_device (device_id, id),
+  FOREIGN KEY (device_id) REFERENCES devices(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS security_events (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  device_code VARCHAR(50) NOT NULL,
+  type VARCHAR(30) NOT NULL,
+  detail VARCHAR(255),
+  created_at DATETIME NOT NULL
+);
