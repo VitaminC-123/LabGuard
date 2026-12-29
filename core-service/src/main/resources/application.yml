@@ -9,6 +9,6 @@ spring:
     init:
       mode: always
 app:
-  # Chi dung khi phat trien; doi bang bien moi truong khi trien khai
+  # 仅用于开发环境；部署时请通过环境变量修改
   jwt-secret: ${JWT_SECRET:dev-only-secret-change-me-please-32chars}
   admin-password: ${ADMIN_PASSWORD:admin123}

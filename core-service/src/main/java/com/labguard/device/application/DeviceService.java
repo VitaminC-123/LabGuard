@@ -21,9 +21,9 @@ public class DeviceService {
         return devices.findAll();
     }
 
-    /** Tra ve token; day la lan duy nhat xem duoc token. */
+    /** 返回令牌；令牌只在此时可见。 */
     public String register(Long roomId, String code, DeviceType type) {
-        // Ma thiet bi nam trong MQTT topic nen chi cho phep ky tu an toan
+        // 设备编号会出现在 MQTT 主题中，因此只允许安全字符
         if (roomId == null || type == null || code == null || !code.matches("[A-Za-z0-9_-]{1,50}")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
@@ -31,7 +31,7 @@ public class DeviceService {
         try {
             devices.add(roomId, code, type.name(), TokenGenerator.hash(token));
         } catch (DataIntegrityViolationException e) {
-            // Trung ma hoac phong khong ton tai
+            // 编号重复或房间不存在
             throw new ResponseStatusException(HttpStatus.CONFLICT);
         }
         return token;

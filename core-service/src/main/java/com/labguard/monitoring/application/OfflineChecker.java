@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 
-/** Khong co du lieu qua 30 giay thi chuyen thiet bi sang OFFLINE. */
+/** 超过 30 秒没有数据，则将设备标记为离线。 */
 @Configuration
 @EnableScheduling
 public class OfflineChecker {

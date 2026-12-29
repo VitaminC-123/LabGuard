@@ -7,7 +7,7 @@ import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.HexFormat;
 
-/** Sinh token ngau nhien; database chi luu ban bam SHA-256. */
+/** 生成随机令牌；数据库只保存 SHA-256 哈希值。 */
 public final class TokenGenerator {
     private static final SecureRandom RANDOM = new SecureRandom();
 

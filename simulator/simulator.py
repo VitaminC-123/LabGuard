@@ -1,4 +1,4 @@
-"""Gia lap cam bien. Vi du: python simulator.py --code temp-01 --token XXX"""
+"""传感器模拟器。示例：python simulator.py --code temp-01 --token XXX"""
 import argparse
 import json
 import random
@@ -31,7 +31,7 @@ try:
         message = {"token": args.token, "metric": args.metric, "value": value,
                    "ts": datetime.now().astimezone().isoformat(timespec="seconds")}
         client.publish(topic, json.dumps(message), qos=1)
-        print("sent", args.metric, value)
+        print("已发送", args.metric, value)
         time.sleep(args.interval)
 except KeyboardInterrupt:
     client.loop_stop()

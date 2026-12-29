@@ -46,7 +46,7 @@ public class RoomService {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND);
             }
         } catch (DataIntegrityViolationException e) {
-            // Phong con thiet bi thi khong cho xoa
+            // 房间内仍有设备时不允许删除
             throw new ResponseStatusException(HttpStatus.CONFLICT);
         }
     }

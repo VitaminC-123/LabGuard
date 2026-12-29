@@ -6,7 +6,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-/** Tao tai khoan mau (chi dung khi phat trien). */
+/** 创建示例账户（仅用于开发环境）。 */
 @Component
 public class AdminSeeder implements CommandLineRunner {
     private final UserRepository users;

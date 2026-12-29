@@ -33,7 +33,7 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/api/auth/login", "/error").permitAll()
-                        // Viewer chi duoc doc; moi thao tac ghi can ADMIN
+                        // 查看者只能读取；所有写操作需要管理员权限
                         .requestMatchers("/api/security-events").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/**").authenticated()
                         .anyRequest().hasRole("ADMIN"))
