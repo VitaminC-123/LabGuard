@@ -22,8 +22,11 @@ public class TelemetryService {
     private final DeviceAuthRepository devices;
     private final MonitoringRepository monitoring;
     private final ObjectMapper json;
+    private final AlertService alerts;
 
-    public TelemetryService(DeviceAuthRepository devices, MonitoringRepository monitoring, ObjectMapper json) {
+    public TelemetryService(DeviceAuthRepository devices, MonitoringRepository monitoring,
+                            ObjectMapper json, AlertService alerts) {
+        this.alerts = alerts;
         this.devices = devices;
         this.monitoring = monitoring;
         this.json = json;
@@ -48,6 +51,8 @@ public class TelemetryService {
             return;
         }
 
+        alerts.checkRate(device.id());
+
         String metric = msg.path("metric").asText();
         JsonNode value = msg.path("value");
         if (!metric.equals(device.type().toLowerCase(Locale.ROOT)) || !value.isNumber()) {
@@ -62,6 +67,7 @@ public class TelemetryService {
         LocalDateTime now = LocalDateTime.now();
         monitoring.addReading(device.id(), metric, value.asDouble(), now);
         devices.markOnline(device.id(), now);
+        alerts.evaluate(device.id(), metric, value.asDouble());
         log.info("Reading {} {} = {}", code, metric, value.asDouble());
     }
 

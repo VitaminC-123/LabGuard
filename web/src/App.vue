@@ -11,6 +11,12 @@ const tab = ref('dashboard')
 const rooms = ref([])
 const devices = ref([])
 const events = ref([])
+const alerts = ref([])
+const rules = ref([])
+const rule = reactive({ roomId: null, metric: 'temperature', minValue: 18, maxValue: 30 })
+const typeText = { THRESHOLD: '超出阈值', FLOOD: '异常发送', OFFLINE: '设备离线', DOOR_OPEN: '门长时间开启' }
+const statusText = { NEW: '未处理', ACKNOWLEDGED: '处理中', RESOLVED: '已关闭' }
+const metricText = { temperature: '温度', humidity: '湿度' }
 const selected = ref(null)
 const room = reactive({ name: '', location: '' })
 const device = reactive({ roomId: null, code: '', type: 'TEMPERATURE' })
@@ -40,6 +46,8 @@ async function refresh() {
   if (!user.value) return
   rooms.value = await api('/rooms')
   devices.value = await api('/devices')
+  alerts.value = await api('/alerts')
+  rules.value = await api('/rules')
   if (isAdmin.value) events.value = await api('/security-events')
   if (!devices.value.some(d => d.id === selected.value)) selected.value = devices.value[0]?.id ?? null
   await draw()
@@ -62,6 +70,17 @@ async function draw() {
 const addRoom = () => run(async () => {
   await api('/rooms', 'POST', room)
   Object.assign(room, { name: '', location: '' })
+  await refresh()
+})
+
+const saveRule = () => run(async () => {
+  await api('/rules', 'PUT', rule)
+  ElMessage.success('阈值已保存')
+  await refresh()
+})
+
+const setStatus = (row, status) => run(async () => {
+  await api(`/alerts/${row.id}`, 'PATCH', { status })
   await refresh()
 })
 
@@ -152,6 +171,42 @@ onUnmounted(() => clearInterval(timer))
               <el-button type="danger" link @click="remove(`/devices/${row.id}`, row.code)">删除</el-button>
             </template>
           </el-table-column>
+        </el-table>
+      </el-tab-pane>
+
+      <el-tab-pane :label="`告警（${alerts.filter(a => a.status !== 'RESOLVED').length}）`" name="alerts">
+        <el-table :data="alerts">
+          <el-table-column label="时间"><template #default="{ row }">{{ row.createdAt.replace('T', ' ') }}</template></el-table-column>
+          <el-table-column prop="deviceCode" label="设备" />
+          <el-table-column label="类型"><template #default="{ row }">{{ typeText[row.type] }}</template></el-table-column>
+          <el-table-column prop="value" label="数值" />
+          <el-table-column label="状态"><template #default="{ row }">{{ statusText[row.status] }}</template></el-table-column>
+          <el-table-column v-if="isAdmin" label="操作">
+            <template #default="{ row }">
+              <el-button v-if="row.status === 'NEW'" link @click="setStatus(row, 'ACKNOWLEDGED')">确认</el-button>
+              <el-button v-if="row.status === 'ACKNOWLEDGED'" link @click="setStatus(row, 'RESOLVED')">关闭</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </el-tab-pane>
+
+      <el-tab-pane label="阈值设置" name="rules">
+        <div v-if="isAdmin" style="display: flex; gap: 8px; margin-bottom: 8px">
+          <el-select v-model="rule.roomId" placeholder="房间">
+            <el-option v-for="r in rooms" :key="r.id" :value="r.id" :label="r.name" />
+          </el-select>
+          <el-select v-model="rule.metric">
+            <el-option v-for="(text, key) in metricText" :key="key" :value="key" :label="text" />
+          </el-select>
+          <el-input-number v-model="rule.minValue" style="width: 160px; flex-shrink: 0" />
+          <el-input-number v-model="rule.maxValue" style="width: 160px; flex-shrink: 0" />
+          <el-button type="primary" @click="saveRule">保存</el-button>
+        </div>
+        <el-table :data="rules">
+          <el-table-column label="房间"><template #default="{ row }">{{ roomName(row.roomId) }}</template></el-table-column>
+          <el-table-column label="指标"><template #default="{ row }">{{ metricText[row.metric] }}</template></el-table-column>
+          <el-table-column prop="minValue" label="最小值" />
+          <el-table-column prop="maxValue" label="最大值" />
         </el-table>
       </el-tab-pane>
 

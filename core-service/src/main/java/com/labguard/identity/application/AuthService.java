@@ -26,7 +26,10 @@ public class AuthService {
     public String login(String username, String password) {
         User user = users.findByUsername(username);
         if (user == null || password == null || !encoder.matches(password, user.passwordHash())) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+                       org.slf4j.LoggerFactory.getLogger(getClass()).warn(
+                    "登录失败 username=[{}] userExists={} passwordLength={}",
+                    username, user != null, password == null ? 0 : password.length());
+           throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
         var claims = JwtClaimsSet.builder()
                 .subject(user.username())

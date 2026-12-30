@@ -35,3 +35,22 @@ CREATE TABLE IF NOT EXISTS security_events (
   detail VARCHAR(255),
   created_at DATETIME NOT NULL
 );
+CREATE TABLE IF NOT EXISTS threshold_rules (
+  room_id BIGINT NOT NULL,
+  metric VARCHAR(20) NOT NULL,
+  min_value DOUBLE NOT NULL,
+  max_value DOUBLE NOT NULL,
+  PRIMARY KEY (room_id, metric),
+  FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS alerts (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  device_id BIGINT NOT NULL,
+  type VARCHAR(20) NOT NULL,
+  level VARCHAR(10) NOT NULL,
+  status VARCHAR(15) NOT NULL DEFAULT 'NEW',
+  value DOUBLE NULL,
+  created_at DATETIME NOT NULL,
+  resolved_at DATETIME NULL,
+  FOREIGN KEY (device_id) REFERENCES devices(id) ON DELETE CASCADE
+);

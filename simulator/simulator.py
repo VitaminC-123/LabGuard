@@ -14,6 +14,7 @@ parser.add_argument("--code", required=True)
 parser.add_argument("--token", required=True)
 parser.add_argument("--metric", choices=START, default="temperature")
 parser.add_argument("--interval", type=float, default=3.0)
+parser.add_argument("--value", type=float, help="固定发送的值，用于测试告警")
 args = parser.parse_args()
 
 client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
@@ -28,6 +29,8 @@ try:
             value = 1 if random.random() < 0.1 else 0
         else:
             value = round(value + random.uniform(-0.3, 0.3), 1)
+        if args.value is not None:
+            value = int(args.value) if args.metric == "door" else args.value
         message = {"token": args.token, "metric": args.metric, "value": value,
                    "ts": datetime.now().astimezone().isoformat(timespec="seconds")}
         client.publish(topic, json.dumps(message), qos=1)

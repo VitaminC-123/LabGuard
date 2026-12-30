@@ -12,12 +12,19 @@ import org.springframework.scheduling.annotation.Scheduled;
 public class OfflineChecker {
     private final DeviceAuthRepository devices;
 
-    public OfflineChecker(DeviceAuthRepository devices) {
+    private final AlertService alerts;
+
+    public OfflineChecker(DeviceAuthRepository devices, AlertService alerts) {
+        this.alerts = alerts;
         this.devices = devices;
     }
 
     @Scheduled(fixedDelay = 10_000)
     public void check() {
-        devices.markOffline(LocalDateTime.now().minusSeconds(30));
+        var cutoff = LocalDateTime.now().minusSeconds(30);
+        for (Long id : devices.findStale(cutoff)) {
+            alerts.raise(id, "OFFLINE", "WARNING", null);
+        }
+        devices.markOffline(cutoff);
     }
 }
